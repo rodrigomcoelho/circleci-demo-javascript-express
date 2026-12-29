@@ -1,7 +1,8 @@
 import { enabledLanguages, localizationData } from '../../../Intl/setup';
 import { SWITCH_LANGUAGE } from './IntlActions';
 
-const initLocale = global.navigator && global.navigator.language || 'en';
+// window check: Node also has a navigator, which must not drive the server locale
+const initLocale = (typeof window !== 'undefined' && window.navigator.language) || 'en';
 
 const initialState = {
   locale: initLocale,

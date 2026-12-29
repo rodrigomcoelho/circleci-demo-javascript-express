@@ -10,13 +10,10 @@ jobs:
   build:
     working_directory: ~/mern-starter
     docker:
-      - image: circleci/node:10.16.3
-      - image: mongo:4.2.0
+      - image: cimg/node:24.18
+      - image: mongo:8
     steps:
       - checkout
-      - run:
-          name: update-npm
-          command: 'sudo npm install -g npm@5'
       - restore_cache:
           key: dependency-cache-{{ checksum "package-lock.json" }}
       - run:
@@ -31,7 +28,7 @@ jobs:
           command: npm test
       - run:
           name: code-coverage
-          command: './node_modules/.bin/nyc report --reporter=text-lcov'
+          command: npm run cover
       - store_artifacts:
           path: test-results.xml
           prefix: tests

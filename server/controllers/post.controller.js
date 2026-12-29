@@ -9,13 +9,9 @@ import sanitizeHtml from 'sanitize-html';
  * @param res
  * @returns void
  */
-export function getPosts(req, res) {
-  Post.find().sort('-dateAdded').exec((err, posts) => {
-    if (err) {
-      res.status(500).send(err);
-    }
-    res.json({ posts });
-  });
+export async function getPosts(req, res) {
+  const posts = await Post.find().sort('-dateAdded');
+  res.json({ posts });
 }
 
 /**
@@ -24,9 +20,9 @@ export function getPosts(req, res) {
  * @param res
  * @returns void
  */
-export function addPost(req, res) {
-  if (!req.body.post.name || !req.body.post.title || !req.body.post.content) {
-    res.status(403).end();
+export async function addPost(req, res) {
+  if (!req.body?.post?.name || !req.body.post.title || !req.body.post.content) {
+    return res.status(403).end();
   }
 
   const newPost = new Post(req.body.post);
@@ -38,12 +34,8 @@ export function addPost(req, res) {
 
   newPost.slug = slug(newPost.title.toLowerCase(), { lowercase: true });
   newPost.cuid = cuid();
-  newPost.save((err, saved) => {
-    if (err) {
-      res.status(500).send(err);
-    }
-    res.json({ post: saved });
-  });
+  const saved = await newPost.save();
+  return res.json({ post: saved });
 }
 
 /**
@@ -52,13 +44,9 @@ export function addPost(req, res) {
  * @param res
  * @returns void
  */
-export function getPost(req, res) {
-  Post.findOne({ cuid: req.params.cuid }).exec((err, post) => {
-    if (err) {
-      res.status(500).send(err);
-    }
-    res.json({ post });
-  });
+export async function getPost(req, res) {
+  const post = await Post.findOne({ cuid: req.params.cuid });
+  res.json({ post });
 }
 
 /**
@@ -67,14 +55,8 @@ export function getPost(req, res) {
  * @param res
  * @returns void
  */
-export function deletePost(req, res) {
-  Post.findOne({ cuid: req.params.cuid }).exec((err, post) => {
-    if (err) {
-      res.status(500).send(err);
-    }
-
-    post.remove(() => {
-      res.status(200).end();
-    });
-  });
+export async function deletePost(req, res) {
+  const post = await Post.findOne({ cuid: req.params.cuid });
+  await post.deleteOne();
+  res.status(200).end();
 }

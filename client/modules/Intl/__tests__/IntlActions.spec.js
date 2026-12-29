@@ -1,5 +1,4 @@
-import test from 'ava';
-import { actionTest } from 'redux-ava';
+import { expect, test } from 'vitest';
 
 import {
   SWITCH_LANGUAGE,
@@ -9,8 +8,6 @@ import { localizationData } from '../../../../Intl/setup';
 
 const lang = 'en';
 
-test('should return the correct type for switchLanguage', actionTest(
-  switchLanguage,
-  lang,
-  { type: SWITCH_LANGUAGE, ...localizationData[lang] },
-));
+test('should return the correct type for switchLanguage', () => {
+  expect(switchLanguage(lang)).toEqual({ type: SWITCH_LANGUAGE, ...localizationData[lang] });
+});
