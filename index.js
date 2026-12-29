@@ -1,26 +1,23 @@
 /**
  * Entry Script
  */
+import { createServer } from 'node:http';
+import express from 'express';
+
+const app = express();
+const server = createServer(app);
 
 if (process.env.NODE_ENV === 'production') {
-  process.env.webpackAssets = JSON.stringify(require('./dist/manifest.json'));
-  process.env.webpackChunkAssets = JSON.stringify(require('./dist/chunk-manifest.json'));
-  // In production, serve the webpacked server file.
-  require('./dist/server.bundle.js');
+  // In production, serve the built server file.
+  const { start } = await import('./dist/server/server.js');
+  start({ app, server });
 } else {
-  // Babel polyfill to convert ES6 code in runtime
-  require('babel-register')({
-    "plugins": [
-      [
-        "babel-plugin-webpack-loaders",
-        {
-          "config": "./webpack.config.babel.js",
-          "verbose": false
-        }
-      ]
-    ]
+  // Vite compiles JSX and CSS modules on the fly and handles hot reloading
+  const { createServer: createViteServer } = await import('vite');
+  const vite = await createViteServer({
+    server: { middlewareMode: true, hmr: { server } },
+    appType: 'custom',
   });
-  require('babel-polyfill');
-
-  require('./server/server');
+  const { start } = await vite.ssrLoadModule('/server/server.jsx');
+  start({ app, server, vite });
 }

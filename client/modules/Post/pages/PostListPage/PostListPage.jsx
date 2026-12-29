@@ -1,4 +1,4 @@
-import React, { PropTypes, Component } from 'react';
+import { Component } from 'react';
 import { connect } from 'react-redux';
 
 // Import Components
@@ -32,6 +32,7 @@ class PostListPage extends Component {
   render() {
     return (
       <div>
+        <title>MERN Starter - Blog App</title>
         <PostCreateWidget addPost={this.handleAddPost} showAddPost={this.props.showAddPost} />
         <PostList handleDeletePost={this.handleDeletePost} posts={this.props.posts} />
       </div>
@@ -49,19 +50,5 @@ function mapStateToProps(state) {
     posts: getPosts(state),
   };
 }
-
-PostListPage.propTypes = {
-  posts: PropTypes.arrayOf(PropTypes.shape({
-    name: PropTypes.string.isRequired,
-    title: PropTypes.string.isRequired,
-    content: PropTypes.string.isRequired,
-  })).isRequired,
-  showAddPost: PropTypes.bool.isRequired,
-  dispatch: PropTypes.func.isRequired,
-};
-
-PostListPage.contextTypes = {
-  router: React.PropTypes.object,
-};
 
 export default connect(mapStateToProps)(PostListPage);

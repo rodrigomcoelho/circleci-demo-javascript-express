@@ -1,9 +1,8 @@
-import React, { PropTypes } from 'react';
 import { Link } from 'react-router';
 import { FormattedMessage } from 'react-intl';
 
 // Import Style
-import styles from './PostListItem.css';
+import styles from './PostListItem.module.css';
 
 function PostListItem(props) {
   return (
@@ -20,16 +19,5 @@ function PostListItem(props) {
     </div>
   );
 }
-
-PostListItem.propTypes = {
-  post: PropTypes.shape({
-    name: PropTypes.string.isRequired,
-    title: PropTypes.string.isRequired,
-    content: PropTypes.string.isRequired,
-    slug: PropTypes.string.isRequired,
-    cuid: PropTypes.string.isRequired,
-  }).isRequired,
-  onDelete: PropTypes.func.isRequired,
-};
 
 export default PostListItem;

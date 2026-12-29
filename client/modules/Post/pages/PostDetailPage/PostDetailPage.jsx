@@ -1,13 +1,14 @@
-import React, { PropTypes } from 'react';
 import { connect } from 'react-redux';
-import Helmet from 'react-helmet';
+import { useParams } from 'react-router';
 import { FormattedMessage } from 'react-intl';
 
 // Import Style
-import styles from '../../components/PostListItem/PostListItem.css';
+import styles from '../../components/PostListItem/PostListItem.module.css';
 
 // Import Actions
 import { fetchPost } from '../../PostActions';
+
+import { routeParams } from '../../routeParams';
 
 // Import Selectors
 import { getPost } from '../../PostReducer';
@@ -15,7 +16,7 @@ import { getPost } from '../../PostReducer';
 export function PostDetailPage(props) {
   return (
     <div>
-      <Helmet title={props.post.title} />
+      <title>{`${props.post.title} - Blog App`}</title>
       <div className={`${styles['single-post']} ${styles['post-detail']}`}>
         <h3 className={styles['post-title']}>{props.post.title}</h3>
         <p className={styles['author-name']}><FormattedMessage id="by" /> {props.post.name}</p>
@@ -25,11 +26,6 @@ export function PostDetailPage(props) {
   );
 }
 
-// Actions required to provide data for this component to render in sever side.
-PostDetailPage.need = [params => {
-  return fetchPost(params.cuid);
-}];
-
 // Retrieve data from store as props
 function mapStateToProps(state, props) {
   return {
@@ -37,14 +33,16 @@ function mapStateToProps(state, props) {
   };
 }
 
-PostDetailPage.propTypes = {
-  post: PropTypes.shape({
-    name: PropTypes.string.isRequired,
-    title: PropTypes.string.isRequired,
-    content: PropTypes.string.isRequired,
-    slug: PropTypes.string.isRequired,
-    cuid: PropTypes.string.isRequired,
-  }).isRequired,
-};
+const ConnectedPostDetailPage = connect(mapStateToProps)(PostDetailPage);
 
-export default connect(mapStateToProps)(PostDetailPage);
+function PostDetailRoute() {
+  const { slugCuid } = useParams();
+  return <ConnectedPostDetailPage params={routeParams({ slugCuid })} />;
+}
+
+// Actions required to provide data for this component to render in sever side.
+PostDetailRoute.need = [params => {
+  return fetchPost(params.cuid);
+}];
+
+export default PostDetailRoute;
